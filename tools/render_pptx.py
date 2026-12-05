@@ -2,7 +2,7 @@
 
 Usage: python -I <kit>/tools/render_pptx.py <deck>/out/deck.pptx   (build.mjs runs it)
 
-Needs LibreOffice (soffice), plus pypdfium2 and pillow, which setup.ps1 installs into <kit>/pylib.
+Needs LibreOffice (soffice), plus pypdfium2 and pillow, which npm run setup installs into <kit>/pylib/<platform>.
 Run with python -I (isolated): it ignores user site-packages and the current folder, so the kit
 loads only its own pinned packages from pylib.
 Writes:
@@ -22,25 +22,33 @@ import sys
 import tempfile
 import zipfile
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pylib"))
+# This OS's pinned packages: DECKKIT_PYLIB from the build (tools/cli/platform.mjs), else <kit>/pylib/<platform>.
+_kit = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.environ.get("DECKKIT_PYLIB") or os.path.join(_kit, "pylib", sys.platform))
 try:
     import pypdfium2 as pdfium  # Google's PDFium (the PDF engine in Chrome), BSD/Apache licensed
     from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 except ImportError:
-    sys.exit("Missing Python packages in the kit's pylib folder. Run setup.ps1.")
+    sys.exit("Missing Python packages in the kit's pylib folder. Run: npm run setup")
 
 W, H = 1920, 1080
 DIFF_LIMIT = 6.0  # mean per-pixel difference (0-255) above which a slide needs a look
 
 
 def find_soffice():
-    for name in ("soffice", "soffice.exe", "libreoffice"):
+    # The build passes the one tools/cli/platform.mjs found (under WSL: a Linux soffice, never a Windows .exe).
+    p = os.environ.get("SOFFICE_PATH")
+    if p and os.path.isfile(p):
+        return p
+    names = ("soffice", "libreoffice") if os.name != "nt" else ("soffice.exe", "soffice")
+    for name in names:
         p = shutil.which(name)
-        if p:
+        if p and not (os.name != "nt" and (p.lower().endswith(".exe") or p.startswith("/mnt/"))):
             return p
     for p in (r"C:\Program Files\LibreOffice\program\soffice.exe",
               r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
-              "/Applications/LibreOffice.app/Contents/MacOS/soffice"):
+              "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+              "/usr/lib/libreoffice/program/soffice"):
         if os.path.exists(p):
             return p
     return None
@@ -65,7 +73,7 @@ def main():
     out = os.path.dirname(pptx)
     soffice = find_soffice()
     if not soffice:
-        sys.exit("LibreOffice not found. Install it (winget install -e --id TheDocumentFoundation.LibreOffice) and rerun.")
+        sys.exit("LibreOffice not found. Run: npm run doctor   (it prints the install command for this OS)")
 
     n_slides, notes = pptx_facts(pptx)
     problems = []

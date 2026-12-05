@@ -72,7 +72,7 @@ You write the slides as HTML and CSS. A real browser lays them out, and `dom-to-
 
 ### How to build
 
-Full access is the expected setup and builds run directly. Don't change your own sandbox settings. If a sandbox blocks the build, use bridge.ps1 (the build command below does this for you).
+Full access is the expected setup and builds run directly. Don't change your own sandbox settings. If a sandbox blocks the build, use npm run bridge (the build command below does this for you).
 
 From this folder, run:
 
@@ -82,7 +82,7 @@ node tools/build-deck.mjs
 
 Give that command a timeout of at least 300 seconds. It runs the kit's build directly (from the kit folder, with the kit's own tools) and prints the result: passed or failed, and every PROBLEM and warning line. Then the new images are in `out/html/`, `out/diagrams/` and `out/compare/`. Build as often as you need, but finish a batch of fixes first: one build takes about 15 seconds.
 
-**If the browser can't start where you run** (for example inside Codex's Windows sandbox, "spawn EPERM"), the same command falls back by itself: it asks the build bridge (`run-deck.ps1`, or `bridge.ps1` that the person started) to build outside your sandbox and prints that result. If it prints "still running", run it again to keep waiting. If the build refused the deck, remove what it names (a link or junction) and build again.
+**If the browser can't start where you run** (for example inside Codex's Windows sandbox, "spawn EPERM"), the same command falls back by itself: it asks the build bridge (`npm run run-deck`, or `npm run bridge` that the person started) to build outside your sandbox and prints that result. If it prints "still running", run it again to keep waiting. If the build refused the deck, remove what it names (a link or junction) and build again.
 
 **If no bridge answered** (exit code 3), the command prints the one command the person must run to start a bridge. Ask them to run it, then build again. If they can't, don't try to start the browser another way, don't change your own sandbox settings, and don't make the .pptx another way. Finish deck.html as well as you can, then write `out/status.md` with:
 
@@ -114,7 +114,7 @@ Then stop and say so in your report. The person starts a bridge and starts you a
 
 Work in this loop inside one session: build, look, fix, build again.
 
-**Looking means seeing the image.** `run-deck.ps1` attaches images to your first message: the quality bar, the latest build's slide sheet and comparison sheet, and in a fix session every slide the reviewer flagged. Study them before you change anything. After each new build, open the slides you changed with the `view_image` tool if you have it (for example `out/html/03.png`). Listing files, reading the build log or reading deck.html is not looking: you cannot judge layout, space or finish without the image. If you can't view an image, say so in your report and don't score that slide. The independent reviewer always sees every final image.
+**Looking means seeing the image.** `npm run run-deck` attaches images to your first message: the quality bar, the latest build's slide sheet and comparison sheet, and in a fix session every slide the reviewer flagged. Study them before you change anything. After each new build, open the slides you changed with the `view_image` tool if you have it (for example `out/html/03.png`). Listing files, reading the build log or reading deck.html is not looking: you cannot judge layout, space or finish without the image. If you can't view an image, say so in your report and don't score that slide. The independent reviewer always sees every final image.
 
 1. Fix every PROBLEM line from the build. Treat warnings as things to fix unless you can say why not.
 2. Look at the slides as above and score them with `rubric.md` in `out/review.md`. The checker only catches mechanical errors; looking is where the design gets good.

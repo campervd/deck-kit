@@ -1,4 +1,4 @@
-// Asks the build bridge (run-deck.ps1 or bridge.ps1, running outside the agent's sandbox) to build a
+// Asks the build bridge (npm run run-deck or npm run bridge, running outside the agent's sandbox) to build a
 // deck with the kit's tools, waits for it, and prints the result. tools/build-deck.mjs calls this only when
 // the browser can't start where the agent runs; you can also run it yourself from the deck folder:
 //   node tools/request-build.mjs        (give the command a timeout of at least 300 seconds)
@@ -8,19 +8,21 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
-// The kit folder is the nearest folder above this script that has bridge.ps1 and tools/build.mjs.
+// The kit folder is the nearest folder above this script that has package.json, tools/build.mjs and
+// tools/cli/bridge.mjs.
 export function kitRoot() {
   let d = path.dirname(fileURLToPath(import.meta.url));
   for (let i = 0; i < 5; i++) {
-    if (fs.existsSync(path.join(d, 'bridge.ps1')) && fs.existsSync(path.join(d, 'tools', 'build.mjs'))) return d;
+    if (['package.json', 'tools/build.mjs', 'tools/cli/bridge.mjs'].every((f) => fs.existsSync(path.join(d, f)))) return d;
     d = path.dirname(d);
   }
   return null;
 }
 
+// The same on every OS: npm run bridge, from the kit folder.
 export function bridgeCommand() {
   const kit = kitRoot();
-  return `powershell -ExecutionPolicy Bypass -File "${kit ? path.join(kit, 'bridge.ps1') : '<kit folder>\\bridge.ps1'}"`;
+  return `npm run bridge   (in a normal terminal, in the kit folder: ${kit || '<kit folder>'})`;
 }
 
 // Prints the result of a build from <deck>/out/build-log.txt.
@@ -86,5 +88,9 @@ export async function requestBuild(deckDir) {
 
 // As a command, from the deck folder.
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href.toLowerCase() === import.meta.url.toLowerCase()) {
-  process.exit(await requestBuild(process.cwd()));
+  // The folder as the shell reached it (see build-deck.mjs): PWD, when it names the same real folder.
+  let dir = process.cwd();
+  const pwd = process.env.PWD;
+  try { if (pwd && path.isAbsolute(pwd) && fs.realpathSync(pwd) === fs.realpathSync(dir)) dir = pwd; } catch {}
+  process.exit(await requestBuild(dir));
 }

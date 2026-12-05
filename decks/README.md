@@ -1,13 +1,13 @@
 # Decks
 
-`new-deck.ps1` creates one folder here per deck, `decks\<name>\`. A deck is one content file plus one design, and its `deck.json` names its brief, structure, content and design. Several decks can share one content file in different designs. Each folder is self-contained: you can zip one deck folder and send it on its own. Files inside keep the names below, because the build looks for them; the `example-*` folders are the kit's examples.
+`npm run new-deck` creates one folder here per deck, `decks\<name>\`. A deck is one content file plus one design, and its `deck.json` names its brief, structure, content and design. Several decks can share one content file in different designs. Each folder is self-contained: you can zip one deck folder and send it on its own. Files inside keep the names below, because the build looks for them; the `example-*` folders are the kit's examples.
 
 Inside a deck folder:
 
 | File | What it is |
 |---|---|
 | `out/<name>-contact-sheet.png` | Every slide in order, numbered, on one sheet. Look at this first. |
-| `deck.json` | What the deck is made of: `brief`, `structure`, `content` and `design`, each a path in the kit (`structure` can also be `"none"`, or `null` while the agent still picks one). `"pending"` lists what is still only in this folder: `content` and `structure` (saved by `save-content.ps1`) and `design` (saved by `save-design.ps1`). |
+| `deck.json` | What the deck is made of: `brief`, `structure`, `content` and `design`, each a path in the kit (`structure` can also be `"none"`, or `null` while the agent still picks one). `"pending"` lists what is still only in this folder: `content` and `structure` (saved by `npm run save-content`) and `design` (saved by `npm run save-design`). |
 | `structures/` | Only for a deck started from a brief with no `-Structure`: the kit's structures, for the agent to pick from. |
 | `diagram-reference.png` | A lane diagram that passes the diagram checklist, for the agent and the reviewer. |
 | `brief.md`, `structure.md`, `content.md`, `prompt.txt` | Copies of the brief, the structure and the content, and the instruction for the agent. |

@@ -18,6 +18,7 @@ import { spawnSync } from 'child_process';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { deckRoot, preflight } from './guard.mjs';
+import { findPython, findSoffice, pylibDir, installHint } from './cli/platform.mjs';
 
 const tools = path.dirname(fileURLToPath(import.meta.url));
 export const KIT = path.resolve(tools, '..');
@@ -39,19 +40,26 @@ export function runBuild(deckArg, { logFd = null } = {}) {
   }
 
   const pptx = path.join(deckDir, 'out', 'deck.pptx');
+  // Python and LibreOffice come from platform.mjs (by absolute path); the Python steps get them through the
+  // environment: DECKKIT_PYLIB (this OS's pinned packages) and SOFFICE_PATH.
+  const python = findPython();
+  if (!python) { say(`PROBLEM  build: Python 3 not found. Install it: ${installHint('python')}`); return { code: 2, browserBlocked: false }; }
+  const env = { ...process.env, DECKKIT_PYLIB: pylibDir(KIT) };
+  const soffice = findSoffice();
+  if (soffice) env.SOFFICE_PATH = soffice;
   const steps = [
     ['diagram layout', process.execPath, [path.join(tools, 'diagram_layout.mjs'), deckDir]],
     ['diagrams', process.execPath, [path.join(tools, 'diagrams.mjs'), deckDir]],
     ['check', process.execPath, [path.join(tools, 'check.mjs'), deckDir]],
-    ['contact sheet', 'python', ['-I', path.join(tools, 'contact_sheet.py'), deckDir]],
+    ['contact sheet', python, ['-I', path.join(tools, 'contact_sheet.py'), deckDir]],
     ['export', process.execPath, [path.join(tools, 'export.mjs'), deckDir]],
-    ['pptx check', 'python', ['-I', path.join(tools, 'check_pptx.py'), pptx]],
-    ['render', 'python', ['-I', path.join(tools, 'render_pptx.py'), pptx]],
+    ['pptx check', python, ['-I', path.join(tools, 'check_pptx.py'), pptx]],
+    ['render', python, ['-I', path.join(tools, 'render_pptx.py'), pptx]],
   ];
   const stdio = logFd === null ? 'inherit' : ['ignore', logFd, logFd];
   for (const [name, exe, args] of steps) {
     say(`\n> ${name}`);
-    const r = spawnSync(exe, args, { cwd: KIT, stdio, windowsHide: true });
+    const r = spawnSync(exe, args, { cwd: KIT, stdio, env, windowsHide: true });
     if (r.error) {
       say(`PROBLEM  build: ${name} could not start: ${r.error.message}`);
       return { code: r.error.code === 'EPERM' ? 5 : 2, browserBlocked: r.error.code === 'EPERM' };
@@ -81,7 +89,7 @@ export function openLog(deckArg) {
   return fs.openSync(path.join(deckDir, 'out', 'build-log.txt'), 'w');
 }
 
-// As a command (bridge-lib.ps1 runs it this way, from the kit folder). With --log the build writes
+// As a command (tools/cli/lib.mjs runs it this way, from the kit folder). With --log the build writes
 // <deck>/out/build-log.txt itself, in UTF-8, the same way build-deck.mjs does.
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href.toLowerCase() === import.meta.url.toLowerCase()) {
   process.chdir(KIT);

@@ -1,6 +1,6 @@
 # Design: Navy Rust
 
-Deep navy and one rust accent on warm paper; Space Grotesk headlines, IBM Plex Sans body, IBM Plex Mono labels. Reuse it with `new-deck.ps1 -Design navy-rust`.
+Deep navy and one rust accent on warm paper; Space Grotesk headlines, IBM Plex Sans body, IBM Plex Mono labels. Reuse it with `npm run new-deck -- -Design navy-rust`.
 
 ## 0. Direction
 

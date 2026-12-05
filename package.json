@@ -5,7 +5,19 @@
   "type": "module",
   "description": "Write slides as HTML, check them in a real browser, export an editable PowerPoint, and render it back to images.",
   "scripts": {
+    "setup": "node tools/cli/setup.mjs",
+    "doctor": "node tools/cli/doctor.mjs",
+    "new-deck": "node tools/cli/new-deck.mjs",
+    "run-deck": "node tools/cli/run-deck.mjs",
+    "save-content": "node tools/cli/save-content.mjs",
+    "save-design": "node tools/cli/save-design.mjs",
+    "bridge": "node tools/cli/bridge.mjs",
+    "hardening": "node tools/cli/hardening.mjs",
+    "test": "node tools/cli/hardening.mjs",
     "build": "node tools/build.mjs"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "dependencies": {
     "dom-to-pptx": "2.1.2",

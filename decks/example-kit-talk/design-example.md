@@ -1,6 +1,6 @@
 # Design: Cobalt Slate
 
-Slate navy and white with one cobalt-blue accent; Inter, with Roboto Mono for numbers and tags. Reuse it with `new-deck.ps1 -Design cobalt-slate`. `new-deck.ps1` also gives it to every new design as `design-example.md`, for the level of detail only: a new look must then differ from it.
+Slate navy and white with one cobalt-blue accent; Inter, with Roboto Mono for numbers and tags. Reuse it with `npm run new-deck -- -Design cobalt-slate`. `npm run new-deck` also gives it to every new design as `design-example.md`, for the level of detail only: a new look must then differ from it.
 
 ## 0. Direction
 

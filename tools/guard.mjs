@@ -72,20 +72,8 @@ export function fileUrl(p) {
   return new URL(`file:///${path.resolve(p).replace(/\\/g, '/').replace(/^\/+/, '')}`).href;
 }
 
-export function findBrowser() {
-  if (process.env.BROWSER_PATH && fs.existsSync(process.env.BROWSER_PATH)) return process.env.BROWSER_PATH;
-  const candidates = {
-    win32: [
-      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-      'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-      'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-      'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    ],
-    darwin: ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium'],
-    linux: ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'],
-  }[process.platform] || [];
-  return candidates.find((p) => fs.existsSync(p)) || null;
-}
+// The browser for this OS (Windows, WSL, Linux or macOS): see tools/cli/platform.mjs, the one place that knows.
+export { findBrowser } from './cli/platform.mjs';
 
 // Launch arguments shared by every browser the build starts. File access is needed for the deck's own
 // fonts and images; restrictRequests() keeps it inside the deck folder.

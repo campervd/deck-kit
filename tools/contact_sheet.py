@@ -1,13 +1,15 @@
 """Writes one contact sheet of a deck's slides, in order, each labeled with its slide number.
 Usage: python -I <kit>/tools/contact_sheet.py <deck folder>      (build.mjs runs it after the check)
 Reads <deck>/out/html/NN.png and writes <deck>/out/<deck folder name>-contact-sheet.png.
-Uses the kit's own pinned Pillow in <kit>/pylib (python -I ignores user site-packages).
+Uses the kit's own pinned Pillow in <kit>/pylib/<platform> (python -I ignores user site-packages).
 """
 import os
 import re
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pylib"))
+# This OS's pinned packages: DECKKIT_PYLIB from the build (tools/cli/platform.mjs), else <kit>/pylib/<platform>.
+_kit = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.environ.get("DECKKIT_PYLIB") or os.path.join(_kit, "pylib", sys.platform))
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
 deck = os.path.abspath(sys.argv[1])

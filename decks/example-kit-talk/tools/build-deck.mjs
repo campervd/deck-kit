@@ -4,7 +4,7 @@
 // own tools by absolute path, this deck folder as the argument (see the kit's tools/build.mjs). Full access
 // is the expected setup for your agent: it can start Chrome, so this is all it needs.
 // Only if the browser can't start here (inside a sandbox such as Codex's on Windows: "spawn EPERM") does it fall back
-// to the build bridge, and only then does it print the one command that starts bridge.ps1.
+// to the build bridge, and only then does it print the one command that starts it (npm run bridge).
 // Writes out/build-log.txt and prints the result. Exit code: 0 passed; 3 no bridge answered; 4 refused;
 // other: the failing step's code.
 import fs from 'fs';
@@ -12,7 +12,17 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import { kitRoot, printSummary, requestBuild } from './request-build.mjs';
 
-const deckDir = path.resolve(process.argv[2] || process.cwd());
+// The folder the agent is in, as it reached it. On Linux and macOS the process's working folder is always the real
+// folder behind any symlink, so a symlinked deck folder would look like a plain one; the shell's PWD keeps the path
+// as typed, so the guard can see and refuse the link. PWD is used only when it names the same real folder.
+function logicalCwd() {
+  const pwd = process.env.PWD;
+  if (pwd && path.isAbsolute(pwd)) {
+    try { if (fs.realpathSync(pwd) === fs.realpathSync(process.cwd())) return pwd; } catch {}
+  }
+  return process.cwd();
+}
+const deckDir = path.resolve(process.argv[2] || logicalCwd());
 const kit = kitRoot();
 if (!kit) {
   console.log('PROBLEM  build: the kit folder was not found above this deck. Keep the deck in <kit>\\decks\\<name>.');

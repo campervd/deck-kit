@@ -1,6 +1,6 @@
 # Design: Signal Room
 
-Ink navy and near-white with one violet signal accent; Space Grotesk headlines, IBM Plex Sans body, IBM Plex Mono labels. Reuse it with `new-deck.ps1 -Design signal-room`.
+Ink navy and near-white with one violet signal accent; Space Grotesk headlines, IBM Plex Sans body, IBM Plex Mono labels. Reuse it with `npm run new-deck -- -Design signal-room`.
 
 ## 0. Direction
 

@@ -1,6 +1,6 @@
 # Review rubric
 
-Two people use this rubric. The builder uses it to find what to fix. The **independent reviewer**, a separate read-only session that `run-deck.ps1` starts after each passing build, gives the scores that count: the deck is done only when the reviewer passes it. The reviewer gets every slide PNG attached, so its scores come from the images.
+Two people use this rubric. The builder uses it to find what to fix. The **independent reviewer**, a separate read-only session that `npm run run-deck` starts after each passing build, gives the scores that count: the deck is done only when the reviewer passes it. The reviewer gets every slide PNG attached, so its scores come from the images.
 
 Score each line 1 to 5 from the images (`out/html/NN.png`, `out/html/all.png`, `out/compare/`, `out/diagrams/`), with one sentence of evidence each.
 

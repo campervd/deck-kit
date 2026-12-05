@@ -9,7 +9,7 @@ content\<brief>\<brief>-content.md
 content\<brief>\<brief>-short-content.md     another version of the same talk
 ```
 
-A different brief always gets different content: `new-deck.ps1` refuses a content file that names one brief but lives in another brief's folder.
+A different brief always gets different content: `npm run new-deck` refuses a content file that names one brief but lives in another brief's folder.
 
 Format:
 
@@ -23,8 +23,8 @@ Format:
 
 Keep each slide short. The checker warns about content slides with more than 60 words.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\new-deck.ps1 -Name my-talk -Content my-talk
+```sh
+npm run new-deck -- -Name my-talk -Content my-talk
 ```
 
-When a deck starts from a brief, the agent writes this same format itself, as `decks\<name>\content.md`. Keep it with `save-content.ps1 -Deck <name>`: it goes to `content\<brief>\`, and the deck's `deck.json` then points at it. The `example-*` folders are the kit's examples (see the README, "Examples").
+When a deck starts from a brief, the agent writes this same format itself, as `decks\<name>\content.md`. Keep it with `npm run save-content -- -Deck <name>`: it goes to `content\<brief>\`, and the deck's `deck.json` then points at it. The `example-*` folders are the kit's examples (see the README, "Examples").

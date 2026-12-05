@@ -10,13 +10,13 @@ Each folder is one reusable look, named after how it looks: `designs/<look>/desi
 
 ## Use a design
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\new-deck.ps1 -Name my-talk -Brief my-talk -Design navy-rust
+```sh
+npm run new-deck -- -Name my-talk -Brief my-talk -Design navy-rust
 ```
 
 The agent then keeps that look and only builds the slides. A design names the patterns of the talk it was first made for. A different talk reuses the patterns that fit, and the agent adds any it needs in the same style.
 
 ## Add a design
 
-- From a finished deck: `powershell -ExecutionPolicy Bypass -File .\save-design.ps1 -Deck my-talk -As my-look`. Name it after the look (colors, type, mood), not after the talk.
+- From a finished deck: `npm run save-design -- -Deck my-talk -As my-look`. Name it after the look (colors, type, mood), not after the talk.
 - By hand: copy `standards/design-template.md` to `designs/<look>/design.md` and fill in every section. Every color needs a hex value in the token table, and the outer margin must be between 96 and 144 px, because the checker reads both.
